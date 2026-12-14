@@ -93,7 +93,7 @@ func TestConsentMakerCheckerSeparation(t *testing.T) {
 		t.Fatalf("request revocation: %+v %v", pending, err)
 	}
 	// Sharing is suspended immediately while revocation pends.
-	if pending.Shareable(time.Now()) {
+	if pending.Shareable(pending.ExpiresAt.Add(-time.Second)) {
 		t.Fatal("revocation-pending consent is still shareable")
 	}
 	if _, err := ConfirmRevocation(pending, "trader-001"); err != ErrMakerChecker {
@@ -110,7 +110,7 @@ func TestConsentMakerCheckerSeparation(t *testing.T) {
 
 func TestConsentShareableFailsClosed(t *testing.T) {
 	consent := validConsent(t)
-	now := time.Now().UTC()
+	now := consent.ExpiresAt.Add(-time.Second)
 	if consent.Shareable(now) {
 		t.Fatal("PENDING_CHECKER consent is shareable")
 	}
@@ -120,6 +120,9 @@ func TestConsentShareableFailsClosed(t *testing.T) {
 	}
 	if !activated.Shareable(now) {
 		t.Fatal("active unexpired consent is not shareable")
+	}
+	if activated.Shareable(activated.ExpiresAt) {
+		t.Fatal("consent is shareable at the expiry boundary")
 	}
 	if activated.Shareable(activated.ExpiresAt.Add(time.Second)) {
 		t.Fatal("expired consent is shareable")
