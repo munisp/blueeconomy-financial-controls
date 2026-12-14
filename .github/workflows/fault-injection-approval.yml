@@ -11,11 +11,14 @@ on:
       - 'scripts/validate-fault-injection-approval.py'
       - 'fixtures/fault-injection-approval.valid.json'
       - 'approvals/tigerbeetle-fault-injection/**/*.json'
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Validate canonical approval fixture
         run: python3 scripts/validate-fault-injection-approval.py fixtures/fault-injection-approval.valid.json
       - name: Validate submitted approvals
